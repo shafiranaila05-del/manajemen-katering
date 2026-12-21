@@ -1,407 +1,529 @@
-:root {
-  --green: #357230;
-  --green-dark: #245526;
-  --background: #F3F5F1;
-  --white: #FFFFFF;
-  --text: #252525;
-  --muted: #666666;
-  --line: #DCE3DA;
-  --green-soft: #EAF1E7;
-  --danger: #9B5148;
-  --shadow: 0 10px 28px rgba(36, 85, 38, .08);
-}
 
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body {
-  margin: 0;
-  background: var(--background);
-  color: var(--text);
-  font-family: "Segoe UI", Arial, sans-serif;
-  line-height: 1.55;
-}
-button, input, select, textarea { font: inherit; }
-button, a { -webkit-tap-highlight-color: transparent; }
+(() => {
+  const api = 'api/index.php';
+  const $ = (selector) => document.querySelector(selector);
+  const $$ = (selector) => [...document.querySelectorAll(selector)];
 
-.login-page {
-  min-height: 100vh;
-  display: grid;
-  place-items: center;
-  padding: 24px;
-  background: var(--background);
-}
-.login-shell {
-  width: min(900px, 100%);
-  display: grid;
-  grid-template-columns: .95fr 1.05fr;
-  overflow: hidden;
-  background: var(--white);
-  border: 1px solid var(--line);
-  border-radius: 22px;
-  box-shadow: var(--shadow);
-}
-.login-panel {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  padding: 42px;
-  background: var(--green);
-  color: var(--white);
-}
-.login-panel .brand-mark { background: var(--white); color: var(--green-dark); }
-.login-panel h2 { margin: 0 0 10px; font-size: 31px; line-height: 1.2; }
-.login-panel p { margin: 0; color: rgba(255,255,255,.82); }
-.login-panel-bottom { margin-top: 60px; padding-top: 22px; border-top: 1px solid rgba(255,255,255,.22); font-size: 13px; }
-.login-card { display: flex; flex-direction: column; justify-content: center; padding: 48px; }
-.brand-mark {
-  width: 52px;
-  height: 52px;
-  display: grid;
-  place-items: center;
-  border-radius: 15px;
-  background: var(--green);
-  color: var(--white);
-  font-size: 25px;
-  font-weight: 750;
-}
-.login-card h1 { margin: 22px 0 8px; font-size: 32px; }
-.login-card > p { margin: 0 0 26px; color: var(--muted); }
+  const request = async (route, options = {}) => {
+    const opts = {
+      ...options,
+      headers: {
+        'Content-Type': 'application/json',
+        ...(options.headers || {})
+      }
+    };
 
-label {
-  display: grid;
-  gap: 7px;
-  margin-bottom: 17px;
-  color: var(--text);
-  font-size: 14px;
-  font-weight: 650;
-}
-input, select, textarea {
-  width: 100%;
-  min-height: 46px;
-  padding: 11px 14px;
-  border: 1px solid #CCD6C9;
-  border-radius: 10px;
-  outline: none;
-  background: var(--white);
-  color: var(--text);
-  transition: border-color .2s, box-shadow .2s;
-}
-textarea { min-height: 105px; resize: vertical; }
-input:focus, select:focus, textarea:focus {
-  border-color: var(--green);
-  box-shadow: 0 0 0 3px rgba(53, 114, 48, .13);
-}
+    const response = await fetch(`${api}?route=${encodeURIComponent(route)}`, opts);
+    const data = await response.json();
 
-.btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 42px;
-  padding: 10px 17px;
-  border: 0;
-  border-radius: 10px;
-  cursor: pointer;
-  font-weight: 650;
-  text-decoration: none;
-  transition: transform .15s, background .15s, box-shadow .15s;
-}
-.btn:hover { transform: translateY(-1px); }
-.btn-primary { background: var(--green); color: var(--white); box-shadow: 0 6px 15px rgba(53,114,48,.16); }
-.btn-primary:hover { background: var(--green-dark); }
-.btn-secondary { background: var(--green-soft); color: var(--green-dark); }
-.btn-secondary:hover { background: #DCE8D8; }
-.btn-danger { background: #F4E8E6; color: var(--danger); }
+    if (!response.ok || data.success === false) {
+      throw new Error(data.message || 'Terjadi kesalahan.');
+    }
 
-.sidebar {
-  position: fixed;
-  inset: 0 auto 0 0;
-  z-index: 20;
-  width: 244px;
-  display: flex;
-  flex-direction: column;
-  padding: 26px 16px 20px;
-  background: var(--green);
-  color: var(--white);
-}
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  padding: 0 10px 28px;
-  color: var(--white);
-  font-size: 19px;
-}
-.brand-mark-small {
-  width: 42px;
-  height: 42px;
-  display: grid;
-  place-items: center;
-  border: 1px solid rgba(255,255,255,.6);
-  border-radius: 12px;
-  background: var(--white);
-  color: var(--green-dark);
-  font-size: 20px;
-  font-weight: 750;
-}
-.brand-text { display: grid; line-height: 1.15; }
-.brand-text span { color: rgba(255,255,255,.68); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; }
+    return data;
+  };
 
-.sidebar nav { display: grid; gap: 7px; }
-.sidebar nav a {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 13px;
-  border-radius: 10px;
-  color: var(--white);
-  text-decoration: none;
-  font-weight: 550;
-  transition: background .2s, transform .2s;
-}
-.sidebar nav a:hover { background: rgba(255,255,255,.12); transform: translateX(2px); }
-.sidebar nav a.active { background: var(--green-dark); font-weight: 700; }
-.nav-icon { width: 20px; height: 20px; display: grid; place-items: center; flex: 0 0 auto; }
-.nav-icon svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.sidebar-footer {
-  margin-top: auto;
-  padding: 18px 12px 0;
-  border-top: 1px solid rgba(255,255,255,.2);
-  color: rgba(255,255,255,.72);
-  font-size: 13px;
-}
-.sidebar-footer strong { display: block; color: var(--white); font-size: 14px; }
-.sidebar-footer a { display: inline-flex; margin-top: 9px; color: var(--white); font-weight: 700; text-decoration: none; }
+  const alert = (message, success = false) => {
+    const el = $('#globalAlert') || $('#loginAlert');
+    if (!el) return;
+    el.textContent = message;
+    el.className = `alert ${success ? 'success' : ''}`;
+  };
 
-.main-content {
-  min-height: 100vh;
-  margin-left: 244px;
-  padding: 28px 34px 48px;
-  background: var(--background);
-}
-.topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 25px; }
-.topbar-greeting { display: grid; text-align: right; }
-.topbar-greeting small { color: var(--muted); }
-.topbar-greeting strong { font-size: 15px; }
-.menu-toggle {
-  display: none;
-  width: 43px;
-  height: 43px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--white);
-  color: var(--green-dark);
-  font-size: 22px;
-  cursor: pointer;
-}
+  const rupiah = (value) =>
+    new Intl.NumberFormat('id-ID', {
+      style: 'currency',
+      currency: 'IDR',
+      maximumFractionDigits: 0
+    }).format(value);
 
-.page-section { display: none; }
-.page-section.active { display: block; animation: reveal .22s ease; }
-@keyframes reveal { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: none; } }
+  const escapeHtml = (value) =>
+    String(value).replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#039;'
+    }[c]));
 
-.dashboard-header {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 20px;
-  margin-bottom: 22px;
-  padding: 28px;
-  border-radius: 18px;
-  background: var(--green);
-  color: var(--white);
-  box-shadow: var(--shadow);
-}
-.dashboard-header h1 { margin: 0 0 8px; font-size: clamp(30px, 4vw, 43px); line-height: 1.12; }
-.dashboard-header p { margin: 0; color: rgba(255,255,255,.82); }
-.petugas-chip {
-  flex: 0 0 auto;
-  padding: 10px 14px;
-  border: 1px solid rgba(255,255,255,.28);
-  border-radius: 11px;
-  background: rgba(255,255,255,.1);
-  font-size: 13px;
-}
-.petugas-chip strong { display: block; margin-top: 2px; font-size: 15px; }
+  const categoryIcon = (category) => {
+    const icons = {
+      nasi_kotak: '<svg viewBox="0 0 24 24"><path d="M4 10h16v9H4z"/><path d="M7 10c0-4 2-6 5-6s5 2 5 6"/><path d="M8 14h8"/></svg>',
+      prasmanan: '<svg viewBox="0 0 24 24"><path d="M4 14h16c0 4-3 6-8 6s-8-2-8-6Z"/><path d="M7 14c0-3 2-5 5-5s5 2 5 5"/><path d="M12 5v4"/></svg>',
+      kue: '<svg viewBox="0 0 24 24"><path d="M5 10h14v10H5z"/><path d="M5 14h14M8 10c0-2 1-3 2-3s2 1 2 3M12 10c0-2 1-3 2-3s2 1 2 3"/></svg>'
+    };
+    return icons[category] || icons.nasi_kotak;
+  };
 
-.section-heading {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 20px;
-  margin-bottom: 20px;
-}
-.section-heading h1, .page-section > h1 { margin: 0; font-size: clamp(27px, 3vw, 36px); line-height: 1.2; }
-.section-heading p, .page-section > p { margin: 7px 0 0; color: var(--muted); }
+  // LOGIN
+  const loginForm = $('#loginForm');
 
-.stats-grid, .card-grid, .menu-grid, .dashboard-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 16px;
-  margin-top: 18px;
-}
-.stat-card, .card, .panel, .menu-card, .summary-card {
-  background: var(--white);
-  border: 1px solid var(--line);
-  border-radius: 15px;
-  box-shadow: 0 5px 18px rgba(36,85,38,.04);
-}
-.stat-card { position: relative; padding: 21px; overflow: hidden; }
-.stat-card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 4px;
-  height: 100%;
-  background: var(--green);
-}
-.stat-card span { color: var(--muted); font-size: 14px; }
-.stat-card strong { display: block; margin-top: 8px; color: var(--green-dark); font-size: 33px; line-height: 1; }
+  if (loginForm) {
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
 
-.dashboard-grid { grid-template-columns: 1.15fr .85fr; margin-top: 24px; }
-.summary-card { padding: 22px; }
-.summary-card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 15px; }
-.summary-card h2 { margin: 0; font-size: 20px; }
-.summary-card p { margin: 5px 0 0; color: var(--muted); font-size: 13px; }
-.activity-list, .favorite-list { display: grid; gap: 10px; }
-.activity-item, .favorite-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 13px;
-  border-radius: 11px;
-  background: var(--background);
-}
-.activity-item strong, .favorite-item strong { display: block; font-size: 14px; }
-.activity-item small, .favorite-item small { color: var(--muted); font-size: 12px; }
-.activity-item .status { flex: 0 0 auto; }
-.favorite-item-icon {
-  width: 36px;
-  height: 36px;
-  display: grid;
-  place-items: center;
-  flex: 0 0 auto;
-  border-radius: 10px;
-  background: var(--green-soft);
-  color: var(--green-dark);
-  font-weight: 750;
-}
-.favorite-item-copy { flex: 1; }
-.favorite-item-price { color: var(--green-dark); font-weight: 700; font-size: 13px; white-space: nowrap; }
+      try {
+        await request('login', {
+          method: 'POST',
+          body: JSON.stringify({
+            username: $('#username').value,
+            password: $('#password').value
+          })
+        });
 
-.panel { margin: 18px 0; padding: 24px; }
-.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
-.form-grid label { margin-bottom: 0; }
-.panel-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 10px; }
+        location.href = 'dashboard.php';
+      } catch (err) {
+        alert(err.message);
+      }
+    });
+  }
 
-.table-wrap { overflow-x: auto; margin-top: 18px; border: 1px solid var(--line); border-radius: 15px; background: var(--white); }
-table { width: 100%; min-width: 720px; border-collapse: collapse; }
-th, td { padding: 15px 16px; text-align: left; border-bottom: 1px solid #E8ECE7; vertical-align: middle; }
-th { background: #F7F9F6; color: var(--muted); font-size: 13px; font-weight: 700; }
-td { font-size: 14px; }
-tbody tr:last-child td { border-bottom: 0; }
-tbody tr:hover { background: #FAFBF9; }
-td small { color: var(--muted); }
+  if (!$('#dashboard')) return;
 
-.menu-grid { grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); }
-.menu-card { overflow: hidden; transition: transform .2s, box-shadow .2s; }
-.menu-card:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
-.menu-card-icon {
-  height: 92px;
-  display: grid;
-  place-items: center;
-  background: var(--green-soft);
-  color: var(--green-dark);
-}
-.menu-card-icon svg { width: 44px; height: 44px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
-.menu-card-body { padding: 17px; }
-.menu-card-top { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; }
-.menu-card h3 { margin: 0; font-size: 18px; }
-.menu-card .category { margin: 4px 0 12px; color: var(--muted); font-size: 13px; text-transform: capitalize; }
-.menu-card .price { color: var(--green-dark); font-weight: 750; white-space: nowrap; }
-.menu-card .allergens { min-height: 20px; margin: 0 0 14px; color: var(--muted); font-size: 13px; }
-.menu-card-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.menu-card-actions .btn { min-height: 37px; padding: 8px 12px; font-size: 13px; }
+  // NAVIGASI
+  const setSection = (name) => {
+    $$('.page-section').forEach((el) =>
+      el.classList.toggle('active', el.id === name)
+    );
 
-.card { padding: 20px; }
-.card h3 { margin: 0 0 7px; font-size: 18px; }
-.card p { margin: 6px 0; color: var(--muted); }
-.card-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.card-meta { display: grid; gap: 8px; margin: 14px 0; }
-.card-meta span { color: var(--muted); font-size: 13px; }
-.card-menu-list { padding: 12px; border-radius: 10px; background: var(--green-soft); color: var(--green-dark); font-size: 14px; }
+    $$('.nav-link').forEach((el) =>
+      el.classList.toggle('active', el.dataset.section === name)
+    );
 
-.status {
-  display: inline-flex;
-  align-items: center;
-  width: fit-content;
-  padding: 5px 9px;
-  border-radius: 20px;
-  background: #E8EEE6;
-  color: var(--green-dark);
-  font-size: 12px;
-  font-weight: 700;
-  text-transform: capitalize;
-}
-.status-baru { background: #E8EDE5; color: var(--green-dark); }
-.status-dimasak { background: #DCE9D8; color: var(--green-dark); }
-.status-dikirim { background: #E1EEE0; color: var(--green-dark); }
-.status-batal { background: #F3E2DF; color: var(--danger); }
+    $('.sidebar').classList.remove('open');
+  };
 
-.alert { padding: 13px 15px; margin: 12px 0; border: 1px solid #E6C8C3; border-radius: 10px; background: #F9ECEA; color: #7E4039; }
-.alert.success { border-color: #C9DBC6; background: #EFF6ED; color: var(--green-dark); }
-.hidden { display: none !important; }
-.muted { color: var(--muted); }
+  $$('.nav-link').forEach((link) =>
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      setSection(link.dataset.section);
+    })
+  );
 
-.search-form { display: flex; gap: 10px; max-width: 620px; margin-top: 18px; }
-.search-form input { flex: 1; }
-.order-item-row { display: grid; grid-template-columns: 1fr 110px 42px; gap: 10px; margin-bottom: 10px; }
-.remove-item { border: 0; border-radius: 10px; background: #F4E8E6; color: var(--danger); cursor: pointer; font-size: 18px; }
+  $('#menuToggle').addEventListener('click', () =>
+    $('.sidebar').classList.toggle('open')
+  );
 
-.ai-layout { display: grid; grid-template-columns: .72fr 1.28fr; gap: 22px; margin-top: 20px; }
-.ai-intro {
-  min-height: 345px;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  padding: 28px;
-  border-radius: 18px;
-  background: var(--green);
-  color: var(--white);
-}
-.ai-symbol { width: 68px; height: 68px; display: grid; place-items: center; margin-bottom: auto; border: 1px solid rgba(255,255,255,.3); border-radius: 18px; background: rgba(255,255,255,.1); font-size: 30px; }
-.ai-intro h2 { margin: 0 0 8px; font-size: 26px; }
-.ai-intro p { margin: 0; color: rgba(255,255,255,.82); }
-.ai-form { margin: 0; }
-.ai-form label:first-child { margin-bottom: 18px; }
-.ai-results { margin-top: 22px; }
-.ai-result { border-left: 4px solid var(--green); }
-.ai-result .btn { margin-top: 12px; }
-.empty-state { grid-column: 1 / -1; padding: 28px; border: 1px dashed #BCC8BA; border-radius: 14px; background: #FAFBF9; color: var(--muted); text-align: center; }
+  let activeMenus = [];
 
-@media (max-width: 900px) {
-  .sidebar { width: 238px; transform: translateX(-100%); transition: transform .25s ease; box-shadow: 18px 0 45px rgba(36,85,38,.18); }
-  .sidebar.open { transform: none; }
-  .main-content { margin-left: 0; padding: 22px; }
-  .menu-toggle { display: block; }
-  .topbar-greeting { margin-left: auto; }
-  .dashboard-grid, .ai-layout { grid-template-columns: 1fr; }
-  .ai-intro { min-height: 230px; }
-}
+  // MENU
+  const loadMenus = async () => {
+    const result = await request('menus');
+    activeMenus = result.data;
 
-@media (max-width: 620px) {
-  .login-shell { grid-template-columns: 1fr; }
-  .login-panel { min-height: 230px; padding: 28px; }
-  .login-panel-bottom { margin-top: 30px; }
-  .login-card { padding: 30px 24px; }
-  .main-content { padding: 16px; }
-  .dashboard-header { align-items: flex-start; flex-direction: column; padding: 24px; }
-  .section-heading { align-items: flex-start; flex-direction: column; }
-  .section-heading .btn { width: 100%; }
-  .stats-grid, .card-grid, .menu-grid { grid-template-columns: 1fr; }
-  .panel { padding: 18px; }
-  .search-form { flex-direction: column; }
-  .order-item-row { grid-template-columns: 1fr 86px 40px; }
-  .topbar-greeting small { display: none; }
-}
+    $('#menuGrid').innerHTML = result.data.map((m) => `
+      <article class="menu-card">
+        <div class="menu-card-icon" aria-hidden="true">${categoryIcon(m.category)}</div>
+        <div class="menu-card-body">
+          <div class="menu-card-top">
+            <div>
+              <h3>${escapeHtml(m.name)}</h3>
+              <p class="category">${m.category.replace('_', ' ')}</p>
+            </div>
+            <span class="price">${rupiah(m.price)}</span>
+          </div>
+          <span class="status">${m.is_active ? 'Aktif' : 'Nonaktif'}</span>
+          <p class="allergens">Alergen: ${m.allergens.join(', ') || '-'}</p>
+          <div class="menu-card-actions">
+            <button class="btn btn-secondary" data-edit="${m.id}">Edit</button>
+            <button class="btn ${m.is_active ? 'btn-danger' : 'btn-secondary'}"
+              data-toggle="${m.id}"
+              data-active="${m.is_active ? 0 : 1}">
+              ${m.is_active ? 'Nonaktifkan' : 'Aktifkan'}
+            </button>
+          </div>
+        </div>
+      </article>
+    `).join('');
+
+    $('#favoriteMenus').innerHTML = result.data
+      .filter(m => m.is_active)
+      .slice(0, 3)
+      .map(m => `
+        <div class="favorite-item">
+          <span class="favorite-item-icon">${m.category === 'kue' ? 'K' : m.category === 'prasmanan' ? 'P' : 'N'}</span>
+          <div class="favorite-item-copy"><strong>${escapeHtml(m.name)}</strong><small>${m.category.replace('_', ' ')}</small></div>
+          <span class="favorite-item-price">${rupiah(m.price)}</span>
+        </div>
+      `).join('') || '<p class="empty-state">Belum ada menu aktif.</p>';
+
+    updateOrderMenuOptions();
+  };
+
+  $('#showMenuForm').addEventListener('click', () => {
+    $('#menuForm').classList.remove('hidden');
+    $('#menuId').value = '';
+    $('#menuForm').reset();
+  });
+
+  $('#cancelMenu').addEventListener('click', () =>
+    $('#menuForm').classList.add('hidden')
+  );
+
+  $('#menuForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const payload = {
+      name: $('#menuName').value,
+      category: $('#menuCategory').value,
+      price: Number($('#menuPrice').value),
+      allergens: $('#menuAllergens').value
+        .split(',')
+        .map(v => v.trim())
+        .filter(Boolean)
+    };
+
+    try {
+      if ($('#menuId').value) {
+        payload.id = Number($('#menuId').value);
+        payload.is_active = activeMenus.find(
+          m => m.id === Number($('#menuId').value)
+        ).is_active ? 1 : 0;
+
+        await request('menus', {
+          method: 'PUT',
+          body: JSON.stringify(payload)
+        });
+      } else {
+        await request('menus', {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+      }
+
+      $('#menuForm').classList.add('hidden');
+      await loadMenus();
+      alert('Menu berhasil disimpan.', true);
+    } catch (err) {
+      alert(err.message);
+    }
+  });
+
+  $('#menuGrid').addEventListener('click', async (e) => {
+    const edit = e.target.closest('[data-edit]');
+    const toggle = e.target.closest('[data-toggle]');
+
+    if (edit) {
+      const m = activeMenus.find(x => x.id === Number(edit.dataset.edit));
+
+      $('#menuId').value = m.id;
+      $('#menuName').value = m.name;
+      $('#menuCategory').value = m.category;
+      $('#menuPrice').value = m.price;
+      $('#menuAllergens').value = m.allergens.join(',');
+
+      $('#menuForm').classList.remove('hidden');
+    }
+
+    if (toggle) {
+      const m = activeMenus.find(x => x.id === Number(toggle.dataset.toggle));
+
+      try {
+        await request('menus', {
+          method: 'PUT',
+          body: JSON.stringify({
+            id: m.id,
+            name: m.name,
+            category: m.category,
+            price: m.price,
+            allergens: m.allergens,
+            is_active: Number(toggle.dataset.active)
+          })
+        });
+
+        await loadMenus();
+        alert('Status menu diperbarui.', true);
+      } catch (err) {
+        alert(err.message);
+      }
+    }
+  });
+
+  // DASHBOARD
+  const loadDashboard = async () => {
+    const r = await request('dashboard');
+    const d = r.data;
+
+    $('#statsGrid').innerHTML = [
+      ['Total Pesanan', d.orders_total],
+      ['Menu Aktif', d.menus_active],
+      ['Pesanan Baru', d.orders_new],
+      ['Pesanan Dimasak', d.orders_cooking]
+    ].map(([k, v]) => `
+      <div class="stat-card">
+        <span>${k}</span>
+        <strong>${v}</strong>
+      </div>
+    `).join('');
+  };
+
+  // PESANAN
+  const loadOrders = async () => {
+    const r = await request('orders');
+
+    $('#orderTable').innerHTML = r.data.map(o => `
+      <tr>
+        <td>
+          ${escapeHtml(o.customer_name)}
+          <br><small>${escapeHtml(o.phone)}</small>
+        </td>
+        <td>${o.event_date}</td>
+        <td>${o.items.map(i =>
+          `${escapeHtml(i.name)} × ${i.quantity}`
+        ).join('<br>')}</td>
+        <td><span class="status status-${o.status}">${o.status}</span></td>
+        <td>
+          <select data-status="${o.id}">
+            <option value="">Ubah status</option>
+            <option value="baru">Baru</option>
+            <option value="dimasak">Dimasak</option>
+            <option value="dikirim">Dikirim</option>
+            <option value="batal">Batal</option>
+          </select>
+        </td>
+      </tr>
+    `).join('');
+
+    $('#recentOrders').innerHTML = [...r.data]
+      .sort((a, b) => String(b.created_at || '').localeCompare(String(a.created_at || '')))
+      .slice(0, 4)
+      .map(o => `
+        <div class="activity-item">
+          <div><strong>${escapeHtml(o.customer_name)}</strong><small>${o.event_date} · ${o.items.map(i => escapeHtml(i.name)).join(', ')}</small></div>
+          <span class="status status-${o.status}">${o.status}</span>
+        </div>
+      `).join('') || '<p class="empty-state">Belum ada aktivitas pesanan.</p>';
+  };
+
+  // DAPUR
+  const loadKitchen = async () => {
+    const r = await request('kitchen');
+
+    $('#kitchenList').innerHTML = r.data.map(o => `
+      <article class="card">
+        <div class="card-header">
+          <h3>${escapeHtml(o.customer_name)}</h3>
+          <span class="status status-${o.status}">${o.status}</span>
+        </div>
+        <div class="card-meta">
+          <span>Tanggal: ${o.event_date}</span>
+          <span>HP: ${escapeHtml(o.phone)}</span>
+          <span>Alamat: ${escapeHtml(o.delivery_address)}</span>
+        </div>
+        <div class="card-menu-list">${o.items.map(i =>
+          `${escapeHtml(i.name)} × ${i.quantity}`
+        ).join('<br>')}</div>
+      </article>
+    `).join('') || '<p class="empty-state">Tidak ada pekerjaan dapur.</p>';
+  };
+
+  // PILIH MENU PESANAN
+  const updateOrderMenuOptions = () => {
+    $$('.order-menu').forEach(select => {
+      const value = select.value;
+
+      select.innerHTML =
+        '<option value="">Pilih menu</option>' +
+        activeMenus
+          .filter(m => m.is_active)
+          .map(m => `
+            <option value="${m.id}">
+              ${escapeHtml(m.name)} - ${rupiah(m.price)}
+            </option>
+          `).join('');
+
+      select.value = value;
+    });
+  };
+
+  const addOrderItem = () => {
+    const row = document.createElement('div');
+    row.className = 'order-item-row';
+
+    row.innerHTML = `
+      <select class="order-menu" required></select>
+      <input class="order-qty" type="number" min="1" value="1" required>
+      <button type="button" class="remove-item">×</button>
+    `;
+
+    $('#orderItems').append(row);
+    updateOrderMenuOptions();
+  };
+
+  $('#showOrderForm').addEventListener('click', () => {
+    $('#orderForm').classList.remove('hidden');
+    $('#orderItems').innerHTML = '';
+    addOrderItem();
+  });
+
+  $('#addOrderItem').addEventListener('click', addOrderItem);
+
+  $('#orderItems').addEventListener('click', (e) => {
+    if (
+      e.target.classList.contains('remove-item') &&
+      $$('.order-item-row').length > 1
+    ) {
+      e.target.closest('.order-item-row').remove();
+    }
+  });
+
+  $('#orderForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const items = $$('.order-item-row').map(row => ({
+      menu_id: Number(row.querySelector('.order-menu').value),
+      quantity: Number(row.querySelector('.order-qty').value)
+    }));
+
+    if (items.some(i => !i.menu_id)) {
+      return alert('Pilih semua menu.');
+    }
+
+    try {
+      await request('orders', {
+        method: 'POST',
+        body: JSON.stringify({
+          customer_name: $('#customerName').value,
+          phone: $('#phone').value,
+          event_date: $('#eventDate').value,
+          delivery_address: $('#deliveryAddress').value,
+          items
+        })
+      });
+
+      $('#orderForm').classList.add('hidden');
+
+      await Promise.all([
+        loadOrders(),
+        loadKitchen(),
+        loadDashboard()
+      ]);
+
+      alert('Pesanan berhasil dibuat.', true);
+    } catch (err) {
+      alert(err.message);
+    }
+  });
+
+  // UBAH STATUS PESANAN
+  $('#orderTable').addEventListener('change', async (e) => {
+    const select = e.target.closest('[data-status]');
+
+    if (!select || !select.value) return;
+
+    try {
+      await request('orders/status', {
+        method: 'PUT',
+        body: JSON.stringify({
+          id: Number(select.dataset.status),
+          status: select.value
+        })
+      });
+
+      await Promise.all([
+        loadOrders(),
+        loadKitchen(),
+        loadDashboard()
+      ]);
+
+      alert('Status berhasil diubah.', true);
+    } catch (err) {
+      alert(err.message);
+    }
+  });
+
+  // REKOMENDASI AI
+  $('#aiForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    $('#aiResults').innerHTML = '<p>Meminta rekomendasi...</p>';
+
+    try {
+      const r = await request('ai/recommend', {
+        method: 'POST',
+        body: JSON.stringify({
+          description: $('#eventDescription').value,
+          people: Number($('#people').value),
+          allergies: $('#allergies').value
+            .split(',')
+            .map(v => v.trim())
+            .filter(Boolean)
+        })
+      });
+
+      $('#aiResults').innerHTML = r.data.map(x => `
+        <article class="card ai-result">
+          <h3>${escapeHtml(x.name)}</h3>
+          <p class="category">${escapeHtml(x.category.replace('_', ' '))}</p>
+          <p>${escapeHtml(x.reason)}</p>
+          <strong>${rupiah(x.price)}</strong>
+          <button class="btn btn-secondary" data-ai-menu="${x.menu_id}">
+            Pilih Menu Ini
+          </button>
+        </article>
+      `).join('');
+    } catch (err) {
+      $('#aiResults').innerHTML = `
+        <p class="alert">
+          ${escapeHtml(err.message)}
+          Petugas masih dapat memilih menu manual.
+        </p>
+      `;
+    }
+  });
+
+  $('#aiResults').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-ai-menu]');
+
+    if (b) {
+      setSection('orders');
+      $('#showOrderForm').click();
+
+      const select = $('.order-menu');
+      select.value = b.dataset.aiMenu;
+    }
+  });
+
+  // RIWAYAT PEMESAN
+  $('#historyForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    try {
+      const phone = encodeURIComponent($('#historyPhone').value);
+
+      const response = await fetch(
+        `${api}?route=history&phone=${phone}`
+      );
+
+      const r = await response.json();
+
+      if (!response.ok || r.success === false) {
+        throw new Error(r.message || 'Terjadi kesalahan.');
+      }
+
+      $('#historyResults').innerHTML = r.data.map(o => `
+        <article class="card">
+          <h3>${escapeHtml(o.customer_name)}</h3>
+          <p>${o.event_date} · <span class="status status-${o.status}">${o.status}</span></p>
+          <p>
+            ${o.items.map(i =>
+              `${escapeHtml(i.name)} × ${i.quantity}`
+            ).join(', ')}
+          </p>
+        </article>
+      `).join('') || '<p class="empty-state">Tidak ada riwayat untuk nomor tersebut.</p>';
+
+    } catch (err) {
+      alert(err.message);
+    }
+  });
+
+  // MEMUAT DATA AWAL
+  Promise.all([
+    loadMenus(),
+    loadDashboard(),
+    loadOrders(),
+    loadKitchen()
+  ]).catch(err => alert(err.message));
+
+})();
